@@ -53,6 +53,7 @@ namespace KingdomPortLayouts
         Vector2 originalLabelPosition, originalAnchorMin, originalAnchorMax, originalPivot;
         Quaternion originalRotation;
         float originalLabelInset;
+        bool visibilityInitialized, lastVisible;
         internal bool LabelVisible => label.gameObject.activeSelf && labelVisibility.alpha > 0;
 
         void LateUpdate() => RefreshVisibility();
@@ -78,9 +79,13 @@ namespace KingdomPortLayouts
             // Keep the native move handle alive even while its artwork is hidden.
             // Screen-space geometry also works when a placement ghost intercepts pointer events.
             bool visible = !hasTarget || FoundationApi.WorkspaceVisuals.IsNativeMoveHandleFor(node) || HoveringNode();
+            if (visibilityInitialized && visible == lastVisible)
+                return;
             labelVisibility.alpha = visible ? 1 : 0;
             labelVisibility.blocksRaycasts = visible;
             labelVisibility.interactable = visible;
+            visibilityInitialized = true;
+            lastVisible = visible;
         }
 
         internal static void RestoreAndRemoveAll()

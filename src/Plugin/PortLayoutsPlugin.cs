@@ -26,10 +26,10 @@ namespace KingdomPortLayouts
         {
             if (cycle && !PortGeometry.CanRotate(FoundationApi.WorkspaceAccess.FromView(node)))
                 return false;
-            if (cycle && !RotationUnlocked)
+            if (!RotationUnlocked)
             {
                 FoundationApi.UiAccess.PlaySound(GameUiSound.CraftStep);
-                FoundationApi.UI.ShowWarning(FoundationApi.View.MouseUi, "Research Port Rotation for free in Tech Tree > Mods.");
+                FoundationApi.UI.ShowWarning(FoundationApi.View.MouseUi, "Research Port Rotation in Tech Tree > Mods.");
                 return false;
             }
 
@@ -62,8 +62,11 @@ namespace KingdomPortLayouts
             return true;
         }
 
-        public const string Id = "urakka.kingdominc.portlayouts", Version = "1.0.15";
+        public const string Id = "urakka.kingdominc.portlayouts", Version = "1.0.16";
         internal const string ResearchId = Id + ".rotation";
+        internal const string PrerequisiteId = "blacksmith";
+        internal const long CostSilver = 15L;
+        internal const long RawGoldPerSilver = 100L;
         FoundationModContext foundation;
         IDisposable undoRegistration;
         internal static bool RotationUnlocked => FoundationApi.World.IsInKingdom && FoundationApi.Progression.HasTech(ResearchId);
@@ -76,7 +79,7 @@ namespace KingdomPortLayouts
             try
             {
                 foundation = FoundationApi.ForMod(Id);
-                foundation.Register(new TechNodeDefinition(ResearchId, "Port Rotation", Id, "Port Layouts", new Vector2(640, 0), "Unlock six input/output side layouts. Shift + Alt + left-click cycles layouts; Alt + left-click reverses the selected pair. Expandable-slot buildings keep their native ports.", research: TechNodeOptions.Create(fixedCost: new GameMoney())));
+                foundation.Register(new TechNodeDefinition(ResearchId, "Port Rotation", Id, "Port Layouts", new Vector2(640, 0), "Unlock six input/output side layouts. Shift + Alt + left-click cycles layouts; Alt + left-click reverses the selected pair. Expandable-slot buildings keep their native ports.", research: TechNodeOptions.Create(nodeKind: "Utility", fixedCost: new GameMoney("Gold", CostSilver * RawGoldPerSilver), requirements: new[] { PrerequisiteId })));
                 RegisterHooks();
                 undoRegistration = UndoIntegration.TryRegister();
             }
